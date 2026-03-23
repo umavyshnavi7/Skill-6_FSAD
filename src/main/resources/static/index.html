@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Online Library System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+    }
+
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 24px 40px;
+    }
+
+    header h1 { font-size: 1.8rem; }
+    header p  { font-size: 0.95rem; opacity: 0.85; margin-top: 4px; }
+
+    main {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2b6cb0;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .card.wide { grid-column: span 2; }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus, textarea:focus { border-color: #2b6cb0; }
+
+    button {
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: #2c5282; }
+
+    .result {
+      margin-top: 12px;
+      background: #ebf8ff;
+      border-left: 4px solid #2b6cb0;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 36px;
+    }
+
+    .result.error { background: #fff5f5; border-color: #e53e3e; color: #c53030; }
+
+    label { font-size: 0.85rem; font-weight: 500; display: block; margin-bottom: 4px; }
+
+    .stats { display: flex; gap: 12px; margin-bottom: 10px; }
+    .stat-box {
+      flex: 1;
+      background: #ebf8ff;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.5rem; font-weight: 700; color: #2b6cb0; }
+    .stat-box .lbl { font-size: 0.78rem; color: #718096; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: #ebf8ff; color: #2b6cb0; padding: 8px 10px; text-align: left; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    tr:last-child td { border-bottom: none; }
+
+    ul { padding-left: 18px; }
+    ul li { padding: 4px 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Online Library System</h1>
+  <p>Spring MVC Web Request Handling Demo</p>
+</header>
+
+<main>
+
+  <!-- Task 2: Welcome -->
+  <div class="card">
+    <h2>Welcome Message <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /welcome</span></h2>
+    <button onclick="fetchWelcome()">Get Welcome Message</button>
+    <div class="result" id="res-welcome">Click the button to fetch.</div>
+  </div>
+
+  <!-- Task 4: Price -->
+  <div class="card">
+    <h2>Sample Book Price <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /price</span></h2>
+    <button onclick="fetchPrice()">Get Price</button>
+    <div class="result" id="res-price">Click the button to fetch.</div>
+  </div>
+
+  <!-- Task 3: Count + Task 4 stats combined -->
+  <div class="card wide">
+    <h2>Library Stats <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /count &amp; /price</span></h2>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="val" id="stat-count">—</div>
+        <div class="lbl">Total Books</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="stat-price">—</div>
+        <div class="lbl">Sample Price ($)</div>
+      </div>
+    </div>
+    <button onclick="fetchStats()">Load Stats</button>
+  </div>
+
+  <!-- Task 5: Book list -->
+  <div class="card">
+    <h2>All Book Titles <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /books</span></h2>
+    <button onclick="fetchBooks()">Get Books</button>
+    <div class="result" id="res-books">Click the button to fetch.</div>
+  </div>
+
+  <!-- Task 6: Book by ID -->
+  <div class="card">
+    <h2>Book by ID <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /books/{id}</span></h2>
+    <label>Book ID</label>
+    <input type="number" id="book-id" placeholder="e.g. 1" min="1"/>
+    <button onclick="fetchBookById()">Get Book</button>
+    <div class="result" id="res-book-id">Enter an ID and click.</div>
+  </div>
+
+  <!-- Task 7: Search -->
+  <div class="card">
+    <h2>Search by Title <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /search?title=</span></h2>
+    <label>Title</label>
+    <input type="text" id="search-title" placeholder="e.g. 1984"/>
+    <button onclick="searchBook()">Search</button>
+    <div class="result" id="res-search">Enter a title and click.</div>
+  </div>
+
+  <!-- Task 8: Author by name -->
+  <div class="card">
+    <h2>Author Details <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /author/{name}</span></h2>
+    <label>Author Name</label>
+    <input type="text" id="author-name" placeholder="e.g. Fitzgerald"/>
+    <button onclick="fetchAuthor()">Get Author</button>
+    <div class="result" id="res-author">Enter a name and click.</div>
+  </div>
+
+  <!-- Task 9: Add Book -->
+  <div class="card">
+    <h2>Add Book <span style="font-weight:400;color:#718096;font-size:0.8rem">POST /addbook</span></h2>
+    <label>Title</label>
+    <input type="text" id="new-title" placeholder="Book title"/>
+    <label>Author</label>
+    <input type="text" id="new-author" placeholder="Author name"/>
+    <button onclick="addBook()">Add Book</button>
+    <div class="result" id="res-addbook">Fill in the form and click.</div>
+  </div>
+
+  <!-- Task 10: View Books -->
+  <div class="card wide">
+    <h2>View Added Books <span style="font-weight:400;color:#718096;font-size:0.8rem">GET /viewbooks</span></h2>
+    <button onclick="viewBooks()">Refresh List</button>
+    <div style="margin-top:12px; overflow-x:auto;">
+      <table id="books-table">
+        <thead><tr><th>#</th><th>Title</th><th>Author</th></tr></thead>
+        <tbody id="books-tbody"><tr><td colspan="3" style="color:#a0aec0">No books added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const set = (id, text, isError = false) => {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'result' + (isError ? ' error' : '');
+  };
+
+  const api = (url, opts) =>
+    fetch(url, opts)
+      .then(r => r.text().then(t => ({ ok: r.ok, text: t })));
+
+  async function fetchWelcome() {
+    const { ok, text } = await api('/welcome');
+    set('res-welcome', text, !ok);
+  }
+
+  async function fetchPrice() {
+    const { ok, text } = await api('/price');
+    set('res-price', ok ? `$${text}` : text, !ok);
+  }
+
+  async function fetchStats() {
+    const [countRes, priceRes] = await Promise.all([api('/count'), api('/price')]);
+    document.getElementById('stat-count').textContent = countRes.ok ? countRes.text : '—';
+    document.getElementById('stat-price').textContent = priceRes.ok ? `$${priceRes.text}` : '—';
+  }
+
+  async function fetchBooks() {
+    const { ok, text } = await api('/books');
+    if (!ok) { set('res-books', text, true); return; }
+    const titles = JSON.parse(text);
+    const el = document.getElementById('res-books');
+    el.className = 'result';
+    el.innerHTML = '<ul>' + titles.map(t => `<li>${t}</li>`).join('') + '</ul>';
+  }
+
+  async function fetchBookById() {
+    const id = document.getElementById('book-id').value.trim();
+    if (!id) { set('res-book-id', 'Please enter a book ID.', true); return; }
+    const { ok, text } = await api(`/books/${id}`);
+    set('res-book-id', text, !ok);
+  }
+
+  async function searchBook() {
+    const title = document.getElementById('search-title').value.trim();
+    if (!title) { set('res-search', 'Please enter a title.', true); return; }
+    const { ok, text } = await api(`/search?title=${encodeURIComponent(title)}`);
+    set('res-search', text, !ok);
+  }
+
+  async function fetchAuthor() {
+    const name = document.getElementById('author-name').value.trim();
+    if (!name) { set('res-author', 'Please enter an author name.', true); return; }
+    const { ok, text } = await api(`/author/${encodeURIComponent(name)}`);
+    set('res-author', text, !ok);
+  }
+
+  async function addBook() {
+    const title  = document.getElementById('new-title').value.trim();
+    const author = document.getElementById('new-author').value.trim();
+    if (!title || !author) { set('res-addbook', 'Both title and author are required.', true); return; }
+    const { ok, text } = await api('/addbook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, author })
+    });
+    set('res-addbook', text, !ok);
+    if (ok) {
+      document.getElementById('new-title').value = '';
+      document.getElementById('new-author').value = '';
+      viewBooks();
+    }
+  }
+
+  async function viewBooks() {
+    const { ok, text } = await api('/viewbooks');
+    const tbody = document.getElementById('books-tbody');
+    if (!ok) { tbody.innerHTML = `<tr><td colspan="3" style="color:#e53e3e">${text}</td></tr>`; return; }
+    const books = JSON.parse(text);
+    if (!books.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="color:#a0aec0">No books added yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = books.map((b, i) =>
+      `<tr><td>${i + 1}</td><td>${b.title}</td><td>${b.author}</td></tr>`
+    ).join('');
+  }
+
+  // Auto-load stats on page load
+  fetchStats();
+  viewBooks();
+</script>
+
+</body>
+</html>
